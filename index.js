@@ -3,6 +3,8 @@ import cors from "cors";
 import contactRouter from "./routes/contact.js";
 
 const app = express();
+if (process.env.TRUST_PROXY_HOPS)
+  app.set("trust proxy", Number(process.env.TRUST_PROXY_HOPS));
 const port = process.env.PORT || 4000;
 
 // Allow your production domain, localhost for dev, and any Vercel preview URL
@@ -28,10 +30,13 @@ app.use(
     methods: ["GET", "POST"],
     allowedHeaders: ["Content-Type"],
     credentials: false,
-  })
+  }),
 );
 
-app.use(express.json());
+app.disable("x-powered-by");
+app.use(express.json({ limit: "20kb" }));
 app.use("/api/contact", contactRouter);
 
-app.listen(port, () => console.log("Backend running on port "+ port));
+export default app;
+if (process.env.NODE_ENV !== "test")
+  app.listen(port, () => console.log("Backend running on port " + port));
